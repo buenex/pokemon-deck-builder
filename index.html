@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pokémon TCG Deck Builder</title>
+  <meta name="description" content="Monte decks de Pokémon TCG e analise probabilidades: mão inicial por cópia, prêmios, compra e taxa de mulligan, com simulador de compras.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <!-- HEADER -->
+  <header>
+    <div class="header-logo">🎴 <span>Pokémon</span> Deck Builder</div>
+    <div class="deck-badge">
+      Deck: <span class="deck-badge-count" id="deckCount">0</span>/60
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" title="Trocar tema">🌙</button>
+  </header>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- LEFT: SEARCH -->
+    <div class="panel" style="background: var(--surface);">
+      <div class="panel-head">🔍 Adicionar Cartas</div>
+      <details class="manual-box" open>
+        <summary>✍️ Adicionar manualmente</summary>
+        <form class="manual-form" onsubmit="event.preventDefault(); addManual();">
+          <input class="search-input" id="manName" type="text" placeholder="Nome da carta… ex: Charizard ex" autocomplete="off" required>
+          <div class="manual-row">
+            <select class="manual-select" id="manType" onchange="updateManualBasic()">
+              <option value="Pokémon">Pokémon</option>
+              <option value="Trainer">Treinador</option>
+              <option value="Energy">Energia</option>
+            </select>
+            <input class="manual-qty" id="manQty" type="number" min="1" max="60" value="1" title="Quantidade">
+          </div>
+          <label class="manual-check" id="manBasicWrap">
+            <input type="checkbox" id="manBasic" checked>
+            <span id="manBasicLabel">Pokémon Básico (conta para o mulligan)</span>
+          </label>
+          <button class="manual-add-btn" type="submit">+ Adicionar ao deck</button>
+        </form>
+      </details>
+      <div class="search-box">
+        <input class="search-input" id="searchInput" type="text"
+               placeholder="Buscar carta… ex: Pikachu, Charizard">
+        <div class="search-hint">Busca pela API do TCG Tracker (TCGdex em português). Clique para adicionar.</div>
+        <div class="search-filter">
+          <button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">Todas</button>
+          <button class="filter-btn" data-filter="Pokémon" onclick="setFilter('Pokémon',this)">Pokémon</button>
+          <button class="filter-btn" data-filter="Trainer" onclick="setFilter('Trainer',this)">Treino</button>
+          <button class="filter-btn" data-filter="Energy" onclick="setFilter('Energy',this)">Energia</button>
+        </div>
+      </div>
+      <div class="panel-scroll" id="searchPanel">
+        <div class="empty">
+          <div class="empty-icon">🃏</div>
+          Busque uma carta ou adicione manualmente acima
+        </div>
+      </div>
+    </div>
+
+    <!-- MIDDLE: DECK -->
+    <div class="panel" style="background: var(--bg);">
+      <div class="panel-head">
+        📋 Deck
+        <span class="badge" id="deckBadge">0</span>
+        <button onclick="clearDeck()"
+                style="margin-left:auto;background:none;border:none;color:var(--fg-muted);font-size:0.72rem;cursor:pointer;"
+                title="Limpar deck">✕ Limpar</button>
+      </div>
+      <div class="panel-scroll deck-scroll" id="deckList">
+        <div class="empty">
+          <div class="empty-icon">📦</div>
+          Adicione cartas para montar seu deck
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: STATS -->
+    <div class="panel stats-panel">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('probs',this)">📊 Probabilidades</button>
+        <button class="tab-btn" onclick="switchTab('sim',this)">🎲 Simulador</button>
+      </div>
+
+      <!-- PROBABILITIES TAB -->
+      <div class="tab-pane active" id="probsPane">
+        <!-- Competitive Overview -->
+        <div class="comp-overview" id="compOverview" style="display:none;">
+          <div class="comp-title">Análise Competitiva</div>
+          <div class="comp-grid" id="compGrid"></div>
+          <div id="mulliganRow"></div>
+          <div id="basicHandRow"></div>
+        </div>
+
+        <div class="calc-wrap">
+          <button class="calc-btn" onclick="calculateProbabilities()">
+            ⚡ Calcular Probabilidades
+          </button>
+        </div>
+
+        <div class="prob-list" id="probList">
+          <div class="empty">
+            <div class="empty-icon">📊</div>
+            Adicione cartas e clique em Calcular
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Boa (≥65%)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>Ok (35–64%)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Baixo (&lt;35%)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Compra</div>
+        </div>
+      </div>
+
+      <!-- SIMULATOR TAB -->
+      <div class="tab-pane" id="simPane">
+        <div class="sim-wrap">
+          <div class="sim-state-grid">
+            <div class="sim-stat">
+              <div class="sim-stat-num" id="simDeckNum">—</div>
+              <div class="sim-stat-label">No deck</div>
+            </div>
+            <div class="sim-stat">
+              <div class="sim-stat-num" id="simHandNum">—</div>
+              <div class="sim-stat-label">Na mão</div>
+            </div>
+            <div class="sim-stat">
+              <div class="sim-stat-num" id="simTurnNum">—</div>
+              <div class="sim-stat-label">Turno</div>
+            </div>
+          </div>
+          <div class="sim-btns">
+            <button class="sim-btn primary" onclick="simStart()">🎮 Iniciar</button>
+            <button class="sim-btn" onclick="simDraw()">🃏 Comprar</button>
+            <button class="sim-btn" onclick="simReset()">↺ Reset</button>
+          </div>
+          <div class="sim-section-title">Mão atual</div>
+          <div class="sim-hand-chips" id="simHand">
+            <span style="color:var(--fg-muted);font-size:0.72rem;">Inicie o jogo para ver sua mão</span>
+          </div>
+          <div class="sim-section-title">Prêmios</div>
+          <div style="font-size:0.75rem;color:var(--fg-muted);margin-bottom:.65rem;" id="simPrizesLabel">— cartas viradas (ocultas)</div>
+          <div class="sim-section-title">Chances de compra (deck atual)</div>
+          <div class="sim-probs" id="simProbs">
+            <span style="color:var(--fg-muted);font-size:0.72rem;">Inicie o jogo para ver as probabilidades</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
