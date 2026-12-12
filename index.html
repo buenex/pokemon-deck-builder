@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="analysis.js" defer></script>
 </head>
 <body>
 <div class="app">
@@ -71,10 +72,12 @@
       <div class="panel-head">
         📋 Deck
         <span class="badge" id="deckBadge">0</span>
+        <button class="import-btn" onclick="openImport()" title="Colar deck exportado do TCG Live">📥 Importar</button>
         <button onclick="clearDeck()"
-                style="margin-left:auto;background:none;border:none;color:var(--fg-muted);font-size:0.72rem;cursor:pointer;"
+                style="background:none;border:none;color:var(--fg-muted);font-size:0.72rem;cursor:pointer;"
                 title="Limpar deck">✕ Limpar</button>
       </div>
+      <div class="import-status" id="importStatus" style="display:none"></div>
       <div class="panel-scroll deck-scroll" id="deckList">
         <div class="empty">
           <div class="empty-icon">📦</div>
@@ -88,6 +91,7 @@
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('probs',this)">📊 Probabilidades</button>
         <button class="tab-btn" onclick="switchTab('sim',this)">🎲 Simulador</button>
+        <button class="tab-btn" id="analysisTabBtn" onclick="switchTab('analysis',this)">🧠 Análise</button>
       </div>
 
       <!-- PROBABILITIES TAB -->
@@ -114,10 +118,31 @@
         </div>
 
         <div class="legend">
-          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Boa (≥65%)</div>
-          <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>Ok (35–64%)</div>
-          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Baixo (&lt;35%)</div>
-          <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Compra</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Bom</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>Médio</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Baixo</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--fg-muted)"></div>Informativo</div>
+          <div class="legend-note">Carta individual (deck de 60): 1ª cópia na mão — Bom ≥ 38% · Médio ≥ 28%; até o turno 2 — Bom ≥ 45% · Médio ≥ 35%; por compra — Bom ≥ 6% · Médio ≥ 4,5%. Na prática só 4 cópias ficam verdes. O equilíbrio real do deck está nos grupos acima. Energia individual mantém a faixa antiga (≥65% / 35–64% / &lt;35%). Passe o mouse nas linhas para ver os critérios.</div>
+        </div>
+      </div>
+
+      <!-- ANALYSIS TAB -->
+      <div class="tab-pane" id="analysisPane">
+        <div class="an-controls">
+          <label class="an-format">Formato
+            <select class="manual-select" id="formatSelect">
+              <option value="standard">Standard</option>
+              <option value="expanded">Expanded</option>
+              <option value="unlimited">Sem restrição</option>
+            </select>
+          </label>
+          <button class="calc-btn" id="analyzeBtn" onclick="runAnalysis()">🧠 Analisar deck</button>
+        </div>
+        <div class="an-out" id="analysisOut">
+          <div class="empty">
+            <div class="empty-icon">🧠</div>
+            Analisa equilíbrio, pontos fortes, fraquezas e sugere cartas legais no formato escolhido.
+          </div>
         </div>
       </div>
 
@@ -155,6 +180,33 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+<!-- MODAL: IMPORTAR DO TCG LIVE -->
+<div class="modal" id="importModal" onclick="if(event.target===this)closeImport()">
+  <div class="modal-box">
+    <div class="modal-head">
+      📥 Importar do TCG Live
+      <button class="modal-close" onclick="closeImport()" title="Fechar">✕</button>
+    </div>
+    <p class="modal-hint">No TCG Live, abra o deck → <strong>Exportar</strong> (copia para a área de transferência) e cole aqui.</p>
+    <textarea id="importText" class="import-text" spellcheck="false" placeholder="Pokémon: 12
+4 Charmander PAF 7
+3 Charizard ex OBF 125
+...
+
+Trainer: 36
+4 Arven SVI 166
+...
+
+Energy: 12
+8 Basic {R} Energy SVE 2
+
+Total Cards: 60"></textarea>
+    <div class="modal-foot">
+      <label class="manual-check"><input type="checkbox" id="importReplace" checked> Substituir o deck atual</label>
+      <button class="manual-add-btn" onclick="importDeck()">Importar deck</button>
     </div>
   </div>
 </div>
