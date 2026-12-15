@@ -48,6 +48,7 @@ img    { max-width: 100%; display: block; }
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -711,18 +712,6 @@ header {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-/* ── RESPONSIVE ──────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .main {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-  .panel { border-right: none; border-bottom: 1px solid var(--border); height: auto; }
-  .panel-scroll { overflow: visible; max-height: 55vh; }
-  .app { overflow-y: auto; }
-}
 
 /* ── IMPORT / STAGE BADGE / LEGEND NOTE ──────────────────── */
 .import-btn {
@@ -878,3 +867,119 @@ header {
   border: none; background: var(--blue); color: #fff; font-size: 14px; line-height: 1;
 }
 .an-foot { font-size: 0.62rem; color: var(--fg-muted); line-height: 1.4; border-top: 1px solid var(--border); padding-top: 0.5rem; }
+
+/* ═════════════════════════════════════════════════════════
+   RESPONSIVO
+   ≥1200px  3 colunas completas
+   861–1199 3 colunas mais estreitas
+   ≤860px   um painel por vez + barra de navegação inferior
+   ═════════════════════════════════════════════════════════ */
+.mobile-nav { display: none; }
+.t-short { display: none; }
+.tab-btn { white-space: nowrap; }
+button, a, .card-thumb { -webkit-tap-highlight-color: transparent; }
+
+@media (min-width: 861px) and (max-width: 1199px) {
+  .t-long { display: none; }
+  .t-short { display: inline; }
+}
+@media (max-width: 1199px) {
+  .main { grid-template-columns: 250px 1fr 330px; }
+  .card-thumb img { height: 112px; }
+}
+
+@media (max-width: 860px) {
+  html, body { overflow: hidden; }
+  header { padding: 0.55rem 0.85rem; padding-top: calc(0.55rem + env(safe-area-inset-top, 0px)); top: 0; }
+  .header-logo { font-size: 1rem; }
+  .logo-rest { display: none; }
+
+  /* Um painel por vez, ocupando toda a altura disponível */
+  .main { display: block; position: relative; }
+  .panel {
+    display: none;
+    height: 100%;
+    border: none !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  .panel.m-active { display: flex; }
+  /* Sem rolagem dentro de rolagem: o painel inteiro rola */
+  .panel-scroll, .tab-pane { flex: none; overflow: visible; min-height: auto; }
+  .panel-head, .tabs { position: sticky; top: 0; z-index: 5; background: inherit; }
+  .stats-panel .tabs { background: var(--surface); }
+  .panel-deck .panel-head { background: var(--bg); }
+  .panel-search .panel-head { background: var(--surface); }
+
+  /* Navegação inferior */
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -6px 20px rgba(0,0,0,.18);
+  }
+  .mnav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 0.45rem 0 0.5rem;
+    background: none; border: none;
+    color: var(--fg-muted);
+    font-size: 0.68rem; font-weight: 500;
+    border-top: 2px solid transparent;
+  }
+  .mnav-btn.active { color: var(--blue); border-top-color: var(--blue); }
+  .mnav-ico { position: relative; font-size: 1.15rem; line-height: 1.2; }
+  .mnav-badge {
+    position: absolute; top: -4px; left: 100%; margin-left: -6px;
+    background: var(--gold); color: #14152a;
+    font-size: 0.58rem; font-weight: 700;
+    border-radius: 10px; padding: 0 0.3rem; line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Toque: alvos maiores e botões sempre visíveis */
+  .qty-btn { width: 32px; height: 32px; font-size: 16px; border-radius: 6px; }
+  .qty-input { width: 40px; font-size: 1rem; }
+  .del-btn { padding: 8px; font-size: 0.9rem; }
+  .deck-item { padding: 0.5rem 0.75rem; gap: 0.5rem; }
+  .deck-item-img, .deck-item-ph { width: 38px; height: 52px; }
+  .stage-badge { padding: 0.1rem 0.5rem; font-size: 0.65rem; }
+  .card-grid { grid-template-columns: repeat(3, 1fr); }
+  .card-thumb img { height: 120px; }
+  .card-thumb-add { opacity: 1; pointer-events: auto; width: 28px; height: 28px; font-size: 18px; }
+  .filter-btn { padding: 0.5rem 0.3rem; font-size: 0.75rem; }
+  .tab-btn { padding: 0.8rem 0.3rem; font-size: 0.78rem; }
+  .import-btn { padding: 0.35rem 0.7rem; }
+
+  /* Evita o zoom automático do iOS ao focar campos (< 16px) */
+  .search-input, .manual-select, .manual-qty, .import-text, .qty-input { font-size: 16px; }
+
+  /* Estatísticas */
+  .prob-row-label { width: 92px; }
+  .sim-btn { padding: 0.7rem 0.3rem; }
+  .an-controls { flex-wrap: wrap; }
+  .an-controls .calc-btn { min-height: 42px; }
+
+  /* Modal ocupa a tela */
+  .modal { padding: 0; align-items: stretch; }
+  .modal-box { width: 100%; max-height: none; border-radius: 0; padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px)); }
+  .import-text { min-height: 0; }
+  .modal-foot { flex-wrap: wrap; }
+  .modal-foot .manual-add-btn { flex: 1; min-height: 44px; }
+
+  .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 2rem); white-space: normal; text-align: center; }
+}
+
+@media (max-width: 380px) {
+  .card-grid { grid-template-columns: repeat(2, 1fr); }
+  .an-sug-cards { grid-template-columns: repeat(2, 1fr); }
+  .deck-badge { padding: 0.25rem 0.6rem; }
+}
+@media (hover: none) {
+  .card-thumb-add { opacity: 1; pointer-events: auto; }
+}

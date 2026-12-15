@@ -163,6 +163,8 @@ function renderDeck() {
   const total = totalCards();
   document.getElementById('deckCount').textContent = total;
   document.getElementById('deckBadge').textContent = total;
+  const mCount = document.getElementById('mNavCount');
+  if (mCount) mCount.textContent = total;
   saveDeck();
   const el = document.getElementById('deckList');
   if (!Object.keys(deck).length) {
@@ -800,6 +802,7 @@ function calculateProbabilities() {
   probList.innerHTML = `<button class="an-go" onclick="goToAnalysis()">🧠 Analisar o deck: equilíbrio, fraquezas e sugestões →</button>` + html;
 }
 function goToAnalysis() {
+  if (window.matchMedia('(max-width: 860px)').matches) mobileView('stats');
   switchTab('analysis', document.getElementById('analysisTabBtn'));
   runAnalysis();
 }
@@ -944,6 +947,25 @@ function toggleTheme() {
   }
 }
 
+// ── NAVEGAÇÃO MOBILE ───────────────────────────────────────
+// No celular só um painel aparece por vez; a barra inferior troca entre eles.
+const PANEL_IDS = { search: 'panelSearch', deck: 'panelDeck', stats: 'panelStats' };
+function mobileView(view) {
+  for (const [k, id] of Object.entries(PANEL_IDS)) {
+    document.getElementById(id).classList.toggle('m-active', k === view);
+  }
+  document.querySelectorAll('.mnav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  try { localStorage.setItem('pkmDeckBuilder.mview', view); } catch (e) {}
+  document.getElementById(PANEL_IDS[view]).scrollTop = 0;
+}
+function initMobileView() {
+  let v = null;
+  try { v = localStorage.getItem('pkmDeckBuilder.mview'); } catch (e) {}
+  if (!PANEL_IDS[v]) v = totalCards() ? 'deck' : 'search';
+  mobileView(v);
+}
+
 // ── INIT ───────────────────────────────────────────────────
 loadDeck();
 renderDeck();
+initMobileView();

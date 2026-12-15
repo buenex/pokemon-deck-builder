@@ -16,7 +16,7 @@
 <div class="app">
   <!-- HEADER -->
   <header>
-    <div class="header-logo">🎴 <span>Pokémon</span> Deck Builder</div>
+    <div class="header-logo">🎴 <span>Pokémon</span> <span class="logo-rest">Deck Builder</span></div>
     <div class="deck-badge">
       Deck: <span class="deck-badge-count" id="deckCount">0</span>/60
     </div>
@@ -27,7 +27,7 @@
   <div class="main">
 
     <!-- LEFT: SEARCH -->
-    <div class="panel" style="background: var(--surface);">
+    <div class="panel panel-search" id="panelSearch" style="background: var(--surface);">
       <div class="panel-head">🔍 Adicionar Cartas</div>
       <details class="manual-box" open>
         <summary>✍️ Adicionar manualmente</summary>
@@ -68,7 +68,7 @@
     </div>
 
     <!-- MIDDLE: DECK -->
-    <div class="panel" style="background: var(--bg);">
+    <div class="panel panel-deck" id="panelDeck" style="background: var(--bg);">
       <div class="panel-head">
         📋 Deck
         <span class="badge" id="deckBadge">0</span>
@@ -87,9 +87,9 @@
     </div>
 
     <!-- RIGHT: STATS -->
-    <div class="panel stats-panel">
+    <div class="panel stats-panel panel-stats" id="panelStats">
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('probs',this)">📊 Probabilidades</button>
+        <button class="tab-btn active" onclick="switchTab('probs',this)">📊 <span class="t-long">Probabilidades</span><span class="t-short">Chances</span></button>
         <button class="tab-btn" onclick="switchTab('sim',this)">🎲 Simulador</button>
         <button class="tab-btn" id="analysisTabBtn" onclick="switchTab('analysis',this)">🧠 Análise</button>
       </div>
@@ -183,6 +183,13 @@
     </div>
   </div>
 </div>
+<!-- NAVEGAÇÃO MOBILE -->
+<nav class="mobile-nav" aria-label="Seções">
+  <button class="mnav-btn" data-view="search" onclick="mobileView('search')"><span class="mnav-ico">🔍</span>Cartas</button>
+  <button class="mnav-btn" data-view="deck" onclick="mobileView('deck')"><span class="mnav-ico">📋<span class="mnav-badge" id="mNavCount">0</span></span>Deck</button>
+  <button class="mnav-btn" data-view="stats" onclick="mobileView('stats')"><span class="mnav-ico">📊</span>Estatísticas</button>
+</nav>
+
 <!-- MODAL: IMPORTAR DO TCG LIVE -->
 <div class="modal" id="importModal" onclick="if(event.target===this)closeImport()">
   <div class="modal-box">
